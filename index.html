@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Private Test Portal</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Poppins',sans-serif;
+}
+
+body{
+height:100vh;
+background:linear-gradient(135deg,#ff9ecf,#ffc3e6,#d8b4ff);
+display:flex;
+align-items:center;
+justify-content:center;
+overflow:hidden;
+color:white;
+}
+
+/* ---------- Container ---------- */
+.container{
+width:95%;
+max-width:420px;
+max-height:90vh;
+overflow-y:auto;
+scroll-behavior:smooth;
+background:rgba(255,255,255,0.15);
+backdrop-filter:blur(18px);
+padding:30px;
+border-radius:25px;
+text-align:center;
+box-shadow:0 10px 35px rgba(0,0,0,0.25);
+animation:fadeIn 1s ease;
+position:relative;
+z-index:5;
+}
+
+.container::-webkit-scrollbar {
+  width:6px;
+}
+
+.container::-webkit-scrollbar-thumb {
+  background: rgba(255,255,255,0.4);
+  border-radius:3px;
+}
+
+.container::-webkit-scrollbar-track {
+  background: rgba(255,255,255,0.1);
+}
+
+button{
+margin-top:15px;
+padding:12px 20px;
+border:none;
+border-radius:15px;
+font-size:16px;
+cursor:pointer;
+background:white;
+color:#ff4da6;
+font-weight:600;
+transition:0.3s;
+}
+
+button:hover{
+transform:scale(1.05);
+}
+
+.hearts{
+position:absolute;
+width:100%;
+height:100%;
+pointer-events:none;
+overflow:hidden;
+z-index:1;
+}
+
+.heart{
+position:absolute;
+bottom:-50px;
+font-size:20px;
+animation:float 6s linear infinite;
+}
+
+@keyframes float{
+0%{transform:translateY(0);}
+100%{transform:translateY(-110vh);}
+}
+
+@keyframes fadeIn{
+from{opacity:0; transform:translateY(20px);}
+to{opacity:1; transform:translateY(0);}
+}
+
+/* Envelope */
+.envelope{
+width:120px;
+height:90px;
+background:#ff4da6;
+margin:20px auto;
+position:relative;
+border-radius:8px;
+cursor:pointer;
+display:flex;
+align-items:center;
+justify-content:center;
+}
+
+.envelope:before{
+content:"";
+position:absolute;
+width:100%;
+height:100%;
+background:#ff73b3;
+clip-path:polygon(0 0,50% 50%,100% 0);
+transition:0.6s;
+transform-origin:top;
+}
+
+.envelope.open:before{
+transform:rotateX(180deg);
+}
+
+/* Confetti */
+.confetti{
+position:absolute;
+width:8px;
+height:8px;
+background:white;
+opacity:0.8;
+animation:confettiFall 4s linear infinite;
+}
+
+@keyframes confettiFall{
+0%{transform:translateY(-10vh);}
+100%{transform:translateY(110vh);}
+}
+
+/* Poem container + sticky button */
+.poem-container {
+  position: relative;
+  max-height:65vh;
+  overflow-y:auto;
+  padding:15px 10px 60px 10px; /* bottom padding for button */
+  border-radius:10px;
+  background:rgba(255,255,255,0.1);
+}
+
+.poem-continue-btn {
+  position: sticky;
+  bottom:10px;
+  width:90%;
+  margin:auto;
+  display:block;
+  z-index:10;
+}
+
+/* Poem text */
+.poem{
+white-space:pre-line;
+font-size:17px;
+line-height:1.6;
+text-align:left;
+}
+
+/* Luna Name Glow */
+.luna-name{
+font-size:28px;
+font-weight:600;
+margin-top:15px;
+cursor:pointer;
+animation:lunaGlow 2s infinite alternate;
+}
+
+@keyframes lunaGlow{
+from{ text-shadow:0 0 5px #fff; }
+to{ text-shadow:0 0 20px #ff4da6, 0 0 30px #ff80bf; }
+}
+
+.secretBox{
+margin-top:20px;
+padding:20px;
+background:rgba(255,255,255,0.2);
+border-radius:15px;
+animation:fadeIn 1s ease;
+}
+</style>
+</head>
+
+<body>
+
+<div class="hearts" id="hearts"></div>
+<div id="confettiContainer"></div>
+
+<audio id="bgMusic" loop>
+<source src="https://cdn.pixabay.com/audio/2023/04/12/audio_2e4a1bcd9e.mp3" type="audio/mpeg">
+</audio>
+
+<div class="container" id="screen"></div>
+
+<script>
+const screen = document.getElementById("screen")
+const music = document.getElementById("bgMusic")
+
+function playMusic(){
+music.volume = 0.65
+music.play().catch(()=>{})
+}
+
+/* Floating Hearts */
+setInterval(()=>{
+let heart=document.createElement("div")
+heart.className="heart"
+heart.innerHTML="💖"
+heart.style.left=Math.random()*100+"%"
+heart.style.fontSize=(18+Math.random()*20)+"px"
+document.getElementById("hearts").appendChild(heart)
+setTimeout(()=>heart.remove(),6000)
+},800)
+
+/* Confetti */
+function startConfetti(){
+const container=document.getElementById("confettiContainer")
+for(let i=0;i<50;i++){
+let c=document.createElement("div")
+c.className="confetti"
+c.style.left=Math.random()*100+"%"
+c.style.animationDelay=Math.random()*3+"s"
+container.appendChild(c)
+}
+}
+
+/* Intro */
+function intro(){
+  screen.innerHTML=`
+    <h1>🔒 Private Testing Portal</h1>
+    <p>Only certified cool humans allowed.</p>
+    <button onclick="startTest()">Enter Test Mode</button>
+    <button onclick="forcedHere()">I was forced here 🙄</button>
+  `
+}
+
+function forcedHere(){
+  screen.innerHTML=`
+    <h1>😏 Ahhh, I see…</h1>
+    <p>Someone got dragged here! Don’t worry, I’ll make it worth your while.</p>
+    <button onclick="startTest()">Continue</button>
+  `
+}
+
+/* Vibe Check with playful responses */
+function startTest(){
+playMusic()
+screen.innerHTML=`
+<h1>Confirm Your Vibe</h1>
+<button onclick="saveResponse('Soft & Calm')">🌸 Soft & Calm</button>
+<button onclick="saveResponse('Chill Energy')">😌 Chill Energy</button>
+<button onclick="saveResponse('Slight Trouble Maker')">😈 Slight Trouble Maker</button>
+`
+}
+
+function saveResponse(choice){
+localStorage.setItem("herVibe",choice)
+
+let response=""
+if(choice==="Soft & Calm") response="Ahhh, I knew it! That’s why you make conversations so chill 😌"
+if(choice==="Chill Energy") response="Heh, so you keep the fun alive… I like that 😏"
+if(choice==="Slight Trouble Maker") response="😈 Ohhh, so someone’s keeping me on my toes… love it!"
+
+screen.innerHTML=`
+<h1>${response}</h1>
+<button onclick="reveal()">Continue</button>
+`
+}
+
+/* Reveal */
+function reveal(){
+screen.innerHTML=`
+<h1>You thought this was just testing...</h1>
+<p>But honestly... I built this with someone in mind.</p>
+<button onclick="showEnvelope()">Continue</button>
+`
+}
+
+/* Envelope */
+function showEnvelope(){
+screen.innerHTML=`
+<h1>💌 Tap The Envelope</h1>
+<div class="envelope" id="env" onclick="openEnvelope()"></div>
+<p style="margin-top:10px;">Click the envelope to see the message ✨</p>
+`
+}
+
+function openEnvelope(){
+document.getElementById("env").classList.add("open")
+setTimeout(showPoem,700)
+}
+
+/* Medium-length poem + slow typing + gentle scroll + sticky button */
+const poem=`We met in lessons, barely talking at first,
+yet our chats quickly became the part I enjoyed most.
+
+There’s something calm about your vibe,
+something easy about your presence,
+like conversations with you just happen naturally.
+
+And yeah… you’re really beautiful.
+Not just in the obvious way,
+but in your smile, your reactions,
+and even those funny dances.
+
+Your voice too... it’s got this soft cute tone
+that somehow stays in my head longer than it should.
+
+I’m genuinely glad we became friends.
+Sometimes people walk into your life randomly
+and somehow make normal days feel lighter.
+
+You’re kinda one of those people for me.`
+
+function showPoem(){
+  screen.innerHTML=`
+  <h1>📜 Message</h1>
+  <div class="poem-container" id="poemContainer">
+    <div class="poem" id="poemBox"></div>
+    <button class="poem-continue-btn" onclick="loading()">Continue Testing</button>
+  </div>
+  `
+
+  const poemEl = document.getElementById("poemBox")
+  const container = document.getElementById("poemContainer")
+
+  let i=0
+  let interval=setInterval(()=>{
+    poemEl.textContent += poem.charAt(i)
+    i++
+    // gentle auto-scroll while typing
+    container.scrollTop += 1
+    if(i>=poem.length) clearInterval(interval)
+  },40)
+}
+
+/* Loading */
+function loading(){
+screen.innerHTML=`
+<h1>Processing...</h1>
+<p id="loadTxt">Checking emotions...</p>
+<div style="width:100%;height:10px;background:white;border-radius:10px;">
+<div id="bar" style="height:100%;width:0%;background:#ff4da6;border-radius:10px;"></div>
+</div>
+`
+
+let p=0
+let bar=document.getElementById("bar")
+let txt=document.getElementById("loadTxt")
+
+let interval=setInterval(()=>{
+p+=10
+bar.style.width=p+"%"
+
+if(p===30) txt.innerText="Analyzing honesty..."
+if(p===60) txt.innerText="Stabilizing heartbeat..."
+if(p===90) txt.innerText="Preparing final message..."
+
+if(p>=100){
+clearInterval(interval)
+ending()
+}
+
+},500)
+}
+
+/* Ending */
+function ending(){
+startConfetti()
+
+screen.innerHTML=`
+<h1>🌟 Test Complete</h1>
+<p>Thank you for helping me test this site.</p>
+<p>Low-key... this wasn’t really just a test.</p>
+<p>I just wanted to say I enjoy having you around.</p>
+<p>No pressure... just honesty and appreciation.</p>
+
+<div class="luna-name" onclick="secretEnding()">Luna 🌙</div>
+
+<p style="font-size:13px;opacity:0.7;margin-top:8px;">
+(You can tap your name if you want)
+</p>
+`
+}
+
+/* Secret Ending */
+function secretEnding(){
+screen.innerHTML=`
+<h1>🤫 Secret Unlocked</h1>
+
+<div class="secretBox">
+<p>
+Okay… since you found this, I guess I’ll be extra honest for a second.
+</p>
+
+<p style="margin-top:10px;">
+This whole thing was kinda my fun way of saying...
+you’re someone I really enjoy talking to.
+</p>
+
+<p style="margin-top:10px;">
+You make conversations feel easy, and that’s honestly rare.
+</p>
+
+<p style="margin-top:10px;">
+So yeah... thank you for being you.
+</p>
+
+<p style="margin-top:15px;font-weight:600;">
+(And please don’t tell anyone about this secret ending 😌)
+</p>
+
+<button onclick="finalSecret()">Finish Story ✨</button>
+</div>
+`
+}
+
+function finalSecret(){
+startConfetti()
+
+screen.innerHTML=`
+<h1>🌌 End Of Story</h1>
+<p>Some stories don’t need big titles…</p>
+<p style="margin-top:10px;">
+Sometimes they just start with two people randomly talking…
+</p>
+<p style="margin-top:10px;">
+…and somehow enjoying it more than expected.
+</p>
+<h2 style="margin-top:20px;">Goodnight Luna 🌙</h2>
+`
+}
+
+intro()
+</script>
+
+</body>
+</html>
